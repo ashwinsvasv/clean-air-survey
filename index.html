@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Clean air on the go: a 7-minute student survey</title>
+  <meta name="description" content="A 7-minute student survey on air pollution and personal air purifiers in Indian cities." />
+  <meta property="og:title" content="Clean air on the go: a 7-minute student survey" />
+  <meta property="og:description" content="Help clear the air! A quick MBA student survey for Delhi NCR, Mumbai, Bengaluru and Chennai." />
+  <meta name="theme-color" content="#5d5448" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='44' fill='%2367d4b4'/%3E%3Ccircle cx='36' cy='44' r='6' fill='%23243b4a'/%3E%3Ccircle cx='64' cy='44' r='6' fill='%23243b4a'/%3E%3Cpath d='M32 62 Q50 78 68 62' stroke='%23243b4a' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="smog" aria-hidden="true"></canvas>
+
+  <header class="hud" id="hud">
+    <div class="hud-row">
+      <svg class="puff" id="puff" viewBox="0 0 100 100" aria-hidden="true">
+        <circle id="puff-body" cx="50" cy="52" r="40" />
+        <circle class="puff-eye" cx="36" cy="46" r="5.5" />
+        <circle class="puff-eye" cx="64" cy="46" r="5.5" />
+        <path id="puff-mouth" d="M34 66 Q50 66 66 66" />
+        <circle class="puff-cheek" cx="27" cy="60" r="5" />
+        <circle class="puff-cheek" cx="73" cy="60" r="5" />
+      </svg>
+      <div class="hud-main">
+        <div class="hud-top">
+          <span class="level-chip" id="level-chip">Level 1</span>
+          <span class="aqi" id="aqi" aria-live="polite">AQI <b id="aqi-num">420</b> <span id="aqi-cat">Severe</span></span>
+        </div>
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="bar">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+      </div>
+    </div>
+    <div class="banner" id="banner" hidden></div>
+  </header>
+
+  <main id="app" class="app" tabindex="-1"></main>
+
+  <div class="levelup" id="levelup" hidden>
+    <div class="levelup-card">
+      <div class="levelup-burst" aria-hidden="true">✦</div>
+      <div class="levelup-title" id="levelup-title">Level cleared!</div>
+      <div class="levelup-sub" id="levelup-sub"></div>
+    </div>
+  </div>
+
+  <div id="confetti" aria-hidden="true"></div>
+
+  <noscript><p class="noscript">This survey needs JavaScript turned on.</p></noscript>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
