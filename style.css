@@ -254,3 +254,54 @@ h1.qtitle { font-size: 21px; line-height: 1.3; margin: 0 0 6px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+
+/* ---------- v1.1: colour, pictures, readable messages ---------- */
+.card { border-top: 6px solid var(--accent); transition: border-color .6s; }
+.eyebrow { display: inline-block; background: var(--accent-soft); padding: 4px 10px; border-radius: 99px; }
+.hero { margin: -22px -18px 16px; border-radius: 12px 12px 0 0; overflow: hidden; height: 92px; }
+.hero svg { width: 100%; height: 100%; display: block; }
+@media (min-width: 560px) { .hero { margin: -28px -26px 18px; height: 110px; } }
+.opt .ico { font-size: 22px; flex: none; line-height: 1; }
+.opt .olabel { flex: 1; }
+.opts.compact .opt .olabel { flex: none; }
+
+.aqi-toast {
+  max-width: 640px; margin: 8px auto 0; font-size: 13.5px; font-weight: 600; text-align: center;
+  background: #fff; color: var(--ink); border-radius: 12px; padding: 8px 12px;
+  box-shadow: 0 4px 14px rgba(0,0,0,.18); opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .3s; display: none;
+}
+.aqi-toast.show { opacity: 1; transform: none; display: block; }
+
+.levelup-aqi { font-size: 24px; font-weight: 800; margin-top: 10px; color: var(--accent); }
+.levelup-btn { margin-top: 16px; width: 100%; }
+
+.concept-fig { margin: 0 0 14px; border-radius: 14px; overflow: hidden; background: linear-gradient(135deg, #eaf8ff, #fdf3e3); border: 2px solid var(--line); text-align: center; }
+.concept-fig img { width: 100%; max-height: 260px; object-fit: contain; display: block; }
+.concept-fig figcaption { font-size: 12px; color: var(--muted); padding: 0 0 8px; }
+.concept-intro { font-weight: 600; margin: 0 0 12px !important; }
+.feat-list, .proof-list { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 10px; }
+.feat-list li { display: flex; gap: 12px; align-items: flex-start; background: #fff; border: 1px solid #d6e8f3; border-radius: 12px; padding: 10px 12px; }
+.feat-ico { font-size: 24px; line-height: 1.2; flex: none; }
+.feat-list b { display: block; font-size: 15px; margin-bottom: 2px; }
+.feat-list span:not(.feat-ico) { font-size: 15px; line-height: 1.5; color: #33444f; }
+.claim-box { background: #fff8e6; border: 1px solid #ffe2a8; border-radius: 12px; padding: 12px 14px; }
+.claim-box p { margin: 0 0 8px; font-size: 15.5px; line-height: 1.55; }
+.claim-box .claim-head { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #8a5a00; margin-bottom: 4px; }
+.proof-list { margin: 8px 0 0; }
+.proof-list li { display: flex; gap: 10px; font-size: 15px; line-height: 1.5; }
+
+.screen-fig { margin: 0 0 14px; border-radius: 14px; overflow: hidden; border: 2px solid var(--line); }
+.screen-fig img { width: 100%; display: block; max-height: 240px; object-fit: cover; }
+
+/* Van Westendorp price questions */
+.vw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
+.vw-row { display: block; border: 2px solid var(--line); border-radius: 14px; padding: 12px; }
+.vw-q { display: block; font-size: 15.5px; line-height: 1.4; font-weight: 600; margin-bottom: 10px; }
+.vw-field { display: flex; align-items: center; gap: 8px; border: 2px solid var(--line); border-radius: 12px; padding: 0 12px; background: #fff; }
+.vw-field:focus-within { border-color: var(--accent); }
+.vw-rs { font-size: 20px; font-weight: 700; color: var(--muted); }
+.vw-input { flex: 1; min-width: 0; width: 100%; font: inherit; font-size: 20px; font-weight: 700; padding: 12px 0; border: none; outline: none; background: transparent; }
+.vw-input:disabled { color: #aab6bf; }
+.vw-none { margin-top: 2px; }
+.vw-err { color: #b5541b; font-size: 14px; min-height: 20px; margin: 10px 2px 0; }

@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.0.0";
+  const APP_VERSION = "1.2.0";
   const CFG = window.SURVEY_CONFIG || {};
   const ENDPOINT = (CFG.ENDPOINT_URL || "").trim();
   const PARAMS = new URLSearchParams(location.search);
@@ -23,9 +23,24 @@
   const THANKS = "Thank you! Your answers have been recorded. Feel free to share this survey with friends and family in Delhi NCR, Mumbai, Bengaluru or Chennai.";
   const SCREENOUT = "Thank you for your interest. This survey is for adults aged 18 to 60 who live or work in Delhi NCR, Mumbai, Bengaluru or Chennai.";
 
-  const CONCEPT_P1 = "Imagine a new personal air purifier: an ultra-light device worn around the neck like a small pendant. It uses ion-neutralizing technology, so there is no filter to replace. It is designed to reduce airborne pollutants within about 1.5 feet (45 cm) of you, close to your nose and mouth. It recharges from any 5V USB charger, such as a phone charger, in about 2 hours.";
-  const CONCEPT_A = "The company says the device removes PM2.5 particles, smoke, pollen, dust, viruses, bacteria and other harmful substances from the air around you.";
-  const CONCEPT_B = CONCEPT_A + " These results have been confirmed by an independent, government-accredited testing laboratory, which also certified that the device releases no harmful ozone. The test certificate is published. A built-in sensor shows the live air quality around you in a phone app.";
+  // Same wording as the build sheet, split into short bullets for easier reading.
+  const CONCEPT_INTRO = "Imagine a new personal air purifier: an ultra-light device worn around the neck like a small pendant.";
+  const CONCEPT_FEATURES = [
+    ["🌿", "No filter to replace", "It uses ion-neutralizing technology, so there is no filter to replace."],
+    ["🎯", "Cleans the air near your face", "It is designed to reduce airborne pollutants within about 1.5 feet (45 cm) of you, close to your nose and mouth."],
+    ["🔌", "Charges like a phone", "It recharges from any 5V USB charger, such as a phone charger, in about 2 hours."],
+  ];
+  const CONCEPT_CLAIM = "The company says the device removes PM2.5 particles, smoke, pollen, dust, viruses, bacteria and other harmful substances from the air around you.";
+  const CONCEPT_B_EXTRA = [
+    ["🔬", "These results have been confirmed by an independent, government-accredited testing laboratory."],
+    ["✅", "The laboratory also certified that the device releases no harmful ozone. The test certificate is published."],
+    ["📱", "A built-in sensor shows the live air quality around you in a phone app."],
+  ];
+
+  const LEVEL_LOOK = {
+    1: ["#14a37f", "#e3f6ef", "👋"], 2: ["#2f80ed", "#e6f0fe", "🙋"], 3: ["#d9660f", "#fdeee0", "🏙️"],
+    4: ["#7c4dff", "#efe9ff", "💡"], 5: ["#d6336c", "#fde8ef", "💬"], 6: ["#2e9e4f", "#e5f6ea", "🎒"], 7: ["#3f51b5", "#e8ebf8", "📝"],
+  };
 
   const FORMS = [
     { key: "pendant", name: "Pendant purifier", img: "images/pendant.png", title: "Pendant purifier: an ultra-light purifier worn around the neck that cleans the air close to your face." },
@@ -46,19 +61,22 @@
 
   const SCREENS = [
     { id: "S1", level: 1, type: "single", key: "S1_consent", welcome: true, title: "Do you agree to take part?",
-      options: ["Yes, I agree", "No"] },
+      options: ["Yes, I agree", "No"], icons: { "Yes, I agree": "👍", "No": "✋" } },
     { id: "S2", level: 2, type: "single", key: "S2_age", title: "What is your age?",
       options: ["Under 18", "18–24", "25–34", "35–44", "45–60", "Over 60"] },
     { id: "S3", level: 2, type: "single", key: "S3_city", title: "Which city do you live or work in?",
-      options: ["Delhi NCR (Delhi, Gurugram, Noida, Ghaziabad, Faridabad)", "Mumbai (incl. Thane, Navi Mumbai)", "Bengaluru", "Chennai", "Other city"] },
+      options: ["Delhi NCR (Delhi, Gurugram, Noida, Ghaziabad, Faridabad)", "Mumbai (incl. Thane, Navi Mumbai)", "Bengaluru", "Chennai", "Other city"],
+      icons: { "Delhi NCR (Delhi, Gurugram, Noida, Ghaziabad, Faridabad)": "🏛️", "Mumbai (incl. Thane, Navi Mumbai)": "🌊", "Bengaluru": "🌳", "Chennai": "🏖️", "Other city": "📍" } },
 
     { id: "Q1", level: 3, type: "single", key: "Q1_travel", title: "How do you usually travel on most days?", hint: "(pick the one you use most)",
-      options: ["Two-wheeler (riding or pillion)", "Walking or cycling", "Bus", "Auto-rickshaw or shared auto", "Metro or local train", "Car or cab", "I mostly work or study from home"] },
+      options: ["Two-wheeler (riding or pillion)", "Walking or cycling", "Bus", "Auto-rickshaw or shared auto", "Metro or local train", "Car or cab", "I mostly work or study from home"],
+      icons: { "Two-wheeler (riding or pillion)": "🛵", "Walking or cycling": "🚶", "Bus": "🚌", "Auto-rickshaw or shared auto": "🛺", "Metro or local train": "🚇", "Car or cab": "🚗", "I mostly work or study from home": "🏠" } },
     { id: "Q2", level: 3, type: "multi", key: "Q2_bad_air_months", compact: true, title: "In which months does the air in your city feel harmful to breathe?", hint: "(select all that apply)",
       options: MONTHS.concat(["None, the air feels fine all year"]), exclusive: "None, the air feels fine all year" },
     { id: "Q3", level: 3, type: "multi", key: "Q3_bad_air_actions", title: "What do you usually do on days when the air is bad?", hint: "(select all that apply)",
       options: ["Wear a mask outdoors", "Use an air purifier at home", "Use an air purifier in the car", "Stay indoors more than usual", "Avoid outdoor exercise or sport", "Check an AQI app or website", "Nothing in particular", "Other:"],
-      exclusive: "Nothing in particular", otherOption: "Other:", otherKey: "Q3_other_text" },
+      exclusive: "Nothing in particular", otherOption: "Other:", otherKey: "Q3_other_text",
+      icons: { "Wear a mask outdoors": "😷", "Use an air purifier at home": "🏠", "Use an air purifier in the car": "🚗", "Stay indoors more than usual": "🛋️", "Avoid outdoor exercise or sport": "🏃", "Check an AQI app or website": "📱", "Nothing in particular": "🤷", "Other:": "✏️" } },
     { id: "Q4", level: 3, type: "grid", prefix: "Q4", scale: LIK, shuffle: true, title: "How much do you agree with each statement?",
       rows: ["I am used to the air in my city.", "Air pollution affects my health on a day-to-day basis.", "I trust the official AQI figures I see.",
         "Wearing a mask is uncomfortable for me (heat, fogged glasses or difficulty breathing).", "I would feel awkward wearing a visible device in public.",
@@ -72,8 +90,9 @@
         "It would protect me better than a mask does.", "With this device, I would spend more time outdoors on bad-air days."] },
     { id: "Q6", level: 5, type: "grid", prefix: "Q6", scale: LIK, shuffle: false, title: "How much do you agree with each statement?",
       rows: ["I am likely to buy this product the next time I need protection from air pollution.",
-        "I would consider buying this product even if other options were available.", "I intend to try this product in the near future."] },
-    { id: "Q6a", level: 5, type: "single", key: "Q6a_attention", title: "To show that you are reading carefully, please select Disagree for this question.", options: LIK },
+        "I would consider buying this product even if other options were available.", "I intend to try this product in the near future."],
+      // Attention check sits inside this grid, between the real statements (checked later as attention_pass).
+      attention: { key: "Q6a_attention", after: 2, label: "To show you are reading carefully, please select “Disagree” for this row." } },
     { id: "Q7", level: 5, type: "grid", prefix: "Q7", scale: IMP, shuffle: true,
       title: "If you were buying a personal air purifier, how important would each of these be to you?",
       rows: ["Works even when I am walking or riding", "Certified by an independent testing lab", "Shows the live air quality around me", "Small and discreet", "Quiet",
@@ -82,8 +101,27 @@
       hint: "−3 means much more like the left word, +3 much more like the right word, 0 means about the same.",
       rows: [["Less comfortable", "More comfortable"], ["Less protective", "More protective"], ["Worse-looking", "Better-looking"],
         ["Costlier to run", "Cheaper to run"], ["Harder to carry", "Easier to carry"]] },
+    // Van Westendorp price sensitivity meter: asked before Q9 so Q9's price bands cannot anchor it.
+    { id: "VW", level: 5, type: "vw",
+      title: "Thinking about the pendant you read about, what would you think about its price?",
+      hint: "Type a price in rupees (₹) for each question. There are no right or wrong answers. Each price should be higher than the one above it.",
+      vwRows: [
+        ["VW_too_cheap", "At what price would it be so cheap that you would doubt its quality and not buy it?"],
+        ["VW_cheap", "At what price would it be a bargain, a really good buy for the money?"],
+        ["VW_expensive", "At what price would it start to feel expensive, but you would still think about buying it?"],
+        ["VW_too_expensive", "At what price would it be so expensive that you would not consider buying it?"],
+      ] },
     { id: "Q9", level: 5, type: "single", key: "Q9_max_price", title: "What is the most you would pay for this device?",
       options: ["Under ₹1,000", "₹1,000 – ₹1,999", "₹2,000 – ₹2,999", "₹3,000 – ₹4,999", "₹5,000 – ₹7,999", "₹8,000 or more", "I would not buy it at any price"] },
+
+    // Asked of everyone; the follow-up appears only for people who look after someone aged 60+.
+    { id: "CARE", level: 5, type: "single", key: "H1_cares_for_60plus", title: "Do you look after anyone aged 60 or over?",
+      hint: "(for example a parent, grandparent or other relative; in person or from a distance)", options: ["Yes", "No"] },
+    { id: "HYMN", level: 5, type: "grid", prefix: "H2", scale: LIK, shuffle: false,
+      showIf: function (a) { return a.H1_cares_for_60plus === "Yes"; }, img: "images/hymn-feature.png",
+      note: "Think about the person aged 60 or over that you look after.",
+      title: "Imagine the pendant could also play devotional music chosen by the wearer, such as hymns, bhajans, kirtans, shlokas or prayers. How much do you agree?",
+      rows: ["This feature would make the pendant more appealing for them.", "They would actually use this feature.", "I would be more likely to buy the pendant for them because of this feature."] },
 
     { id: "FORMS", level: 6, type: "gallery" },
     { id: "Q10", level: 6, type: "rank", prefix: "Q10", shuffle: true,
@@ -91,7 +129,8 @@
 
     { id: "P1", level: 7, type: "single", key: "P1_gender", title: "Gender", options: ["Woman", "Man", "Non-binary", "Prefer not to say"] },
     { id: "P2", level: 7, type: "single", key: "P2_occupation", title: "What do you currently do?",
-      options: ["Student", "Salaried employee", "Self-employed or business", "Homemaker", "Retired", "Other"] },
+      options: ["Student", "Salaried employee", "Self-employed or business", "Homemaker", "Retired", "Other"],
+      icons: { "Student": "🎓", "Salaried employee": "💼", "Self-employed or business": "🏪", "Homemaker": "🏡", "Retired": "🌅", "Other": "✏️" } },
     { id: "P3", level: 7, type: "single", key: "P3_income", title: "Monthly household income",
       options: ["Under ₹25,000", "₹25,000 – ₹49,999", "₹50,000 – ₹99,999", "₹1,00,000 – ₹1,99,999", "₹2,00,000 or more", "Prefer not to say"] },
     { id: "P4", level: 7, type: "multi", key: "P4_household_groups", title: "Does anyone in your household fall in these groups?", hint: "(select all that apply)",
@@ -111,13 +150,13 @@
       "duration_sec", "concept_view_sec", "device", "app_version",
       "S1_consent", "S2_age", "S3_city", "Q1_travel", "Q2_bad_air_months", "Q2_month_count", "Q3_bad_air_actions", "Q3_other_text"];
     SCREENS.forEach(function (s) {
-      if (s.prefix === "Q4" || s.prefix === "Q5" || s.prefix === "Q6" || s.prefix === "Q7" || s.prefix === "Q8") {
+      if (s.prefix === "Q4" || s.prefix === "Q5" || s.prefix === "Q6" || s.prefix === "Q7" || s.prefix === "Q8" || s.prefix === "H2") {
         s.rows.forEach(function (_, i) { c.push(s.prefix + "_" + (i + 1)); });
         if (s.shuffle) c.push(s.prefix + "_row_order");
         if (s.prefix === "Q6") c.push("Q6a_attention", "attention_pass");
       }
     });
-    c.push("Q9_max_price");
+    c.push("VW_too_cheap", "VW_cheap", "VW_expensive", "VW_too_expensive", "VW_none", "Q9_max_price", "H1_cares_for_60plus");
     FORMS.forEach(function (f) { c.push("Q10_rank_" + f.key); });
     c.push("Q10_first_choice", "Q10_row_order", "P1_gender", "P2_occupation", "P3_income", "P4_household_groups", "P5_glasses");
     return c;
@@ -203,6 +242,9 @@
     const s = SCREENS[Math.min(state.idx, TOTAL - 1)];
     document.getElementById("level-chip").textContent = state.done === "complete" ? "All levels cleared" : state.done ? "Thanks!" : "Level " + s.level + " of 7";
     const root = document.documentElement.style;
+    const look = LEVEL_LOOK[s.level] || LEVEL_LOOK[1];
+    root.setProperty("--accent", look[0]);
+    root.setProperty("--accent-soft", look[1]);
     root.setProperty("--sky-top", mix("#5d5448", "#3aa0e0", p));
     root.setProperty("--sky-bottom", mix("#8a7d6b", "#c9ecff", p));
     document.querySelector('meta[name="theme-color"]').setAttribute("content", mix("#5d5448", "#3aa0e0", p));
@@ -254,17 +296,46 @@
     return api;
   })();
 
+  // Stays on screen until the person taps Continue, so the AQI message can be read.
   function showLevelUp(fromLevel, toLevel, aqiFrom, aqiTo) {
     return new Promise(function (resolve) {
       const box = document.getElementById("levelup");
+      const btn = document.getElementById("levelup-btn");
       document.getElementById("levelup-title").textContent = "Level " + fromLevel + " cleared!";
-      document.getElementById("levelup-sub").textContent = "AQI " + aqiFrom + " → " + aqiTo + " · Next: " + LEVELS[toLevel];
+      document.getElementById("levelup-aqi").innerHTML = "AQI <b>" + aqiFrom + "</b> → <b>" + aqiTo + "</b> ▼";
+      document.getElementById("levelup-sub").textContent = "Next: " + LEVELS[toLevel];
       box.hidden = false;
-      let finished = false;
-      const done = function () { if (finished) return; finished = true; box.hidden = true; box.removeEventListener("click", done); resolve(); };
-      box.addEventListener("click", done);
-      setTimeout(done, 1300);
+      btn.focus({ preventScroll: true });
+      const done = function () { box.hidden = true; btn.removeEventListener("click", done); resolve(); };
+      btn.addEventListener("click", done);
     });
+  }
+
+  // Small message under the header after each screen; lingers a few seconds and never blocks.
+  let toastTimer;
+  function showAqiToast(from, to) {
+    if (from === to) return;
+    let t = document.getElementById("aqi-toast");
+    if (!t) { t = el("div", { class: "aqi-toast", id: "aqi-toast", role: "status", "aria-live": "polite" }); document.getElementById("hud").appendChild(t); }
+    t.innerHTML = "🌬️ Air getting cleaner: AQI <b>" + from + "</b> → <b>" + to + "</b> ▼";
+    t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 4500);
+  }
+
+  // Decorative skyline for each level: the haze clears as the person progresses.
+  function heroArt(level) {
+    const p = progress();
+    const look = LEVEL_LOOK[level] || LEVEL_LOOK[1];
+    const bld = [[10, 34, 50], [48, 26, 74], [78, 40, 44], [122, 30, 88], [156, 38, 58], [200, 24, 70], [228, 44, 40], [276, 30, 84], [310, 36, 52], [350, 28, 66], [382, 40, 46], [426, 32, 78], [462, 34, 56], [500, 28, 68], [532, 42, 48], [578, 22, 60]];
+    const wall = mix("#6b6258", "#3b6f8f", p), wall2 = mix("#5a5148", "#2f5f7a", p);
+    let g = '<svg viewBox="0 0 600 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + mix("#9a8b78", "#7cc4f0", p) + '"/><stop offset="1" stop-color="' + mix("#c7b79c", "#eaf8ff", p) + '"/></linearGradient></defs>';
+    g += '<rect width="600" height="120" fill="url(#hg)"/>';
+    g += '<circle cx="470" cy="34" r="20" fill="#ffd166" opacity="' + lerp(.4, 1, p).toFixed(2) + '"/>';
+    bld.forEach(function (b, i) { g += '<rect x="' + b[0] + '" y="' + (120 - b[2]) + '" width="' + b[1] + '" height="' + b[2] + '" rx="2" fill="' + (i % 2 ? wall : wall2) + '"/>'; });
+    g += '<rect width="600" height="120" fill="#8a7d6b" opacity="' + ((1 - p) * .5).toFixed(2) + '"/>';
+    g += '<text x="76" y="66" font-size="44">' + look[2] + '</text></svg>';
+    const d = el("div", { class: "hero" }); d.innerHTML = g; return d;
   }
 
   function confetti() {
@@ -291,8 +362,9 @@
     const s = SCREENS[state.idx];
     const card = el("section", { class: "card", "aria-labelledby": "qtitle" });
     if (s.type === "concept") renderConcept(card);
-    else if (s.type === "gallery") renderGallery(card);
+    else if (s.type === "gallery") { card.appendChild(heroArt(s.level)); renderGallery(card); }
     else {
+      card.appendChild(heroArt(s.level));
       if (s.welcome) {
         card.appendChild(el("p", { class: "eyebrow", text: "Welcome, clean-air explorer" }));
         card.appendChild(el("h2", { class: "welcome-title", text: SURVEY_TITLE }));
@@ -303,11 +375,14 @@
       if (s.note) card.appendChild(el("p", { class: "section-note", text: s.note }));
       card.appendChild(el("h1", { class: "qtitle", id: "qtitle", text: s.title }));
       if (s.hint) card.appendChild(el("p", { class: "hint", text: s.hint }));
+      // optional picture for a screen; hides itself if the file has not been added yet
+      if (s.img) card.appendChild(el("figure", { class: "screen-fig" }, [el("img", { src: s.img, alt: "", onerror: function () { this.parentNode.remove(); } })]));
       if (s.type === "single") renderSingle(card, s);
       else if (s.type === "multi") renderMulti(card, s);
       else if (s.type === "grid") renderGrid(card, s);
       else if (s.type === "bipolar") renderBipolar(card, s);
       else if (s.type === "rank") renderRank(card, s);
+      else if (s.type === "vw") renderVW(card, s);
     }
     $app.appendChild(card);
     renderNav(s);
@@ -334,24 +409,25 @@
     if (navMsg) navMsg.textContent = "";
   }
 
-  function optionButton(label, selected, multi, onClick) {
-    return el("button", { class: "opt" + (multi ? " multi" : "") + (selected ? " sel" : ""), type: "button",
+  function optionButton(label, selected, multi, onClick, icon) {
+    const b = el("button", { class: "opt" + (multi ? " multi" : "") + (selected ? " sel" : ""), type: "button",
       role: multi ? "checkbox" : "radio", "aria-checked": selected ? "true" : "false", onclick: onClick },
-    [el("span", { class: "mark", "aria-hidden": "true" }), el("span", { text: label })]);
+    [el("span", { class: "mark", "aria-hidden": "true" }), icon ? el("span", { class: "ico", "aria-hidden": "true", text: icon }) : null, el("span", { class: "olabel", text: label })]);
+    b.dataset.v = label;
+    return b;
   }
 
   function renderSingle(card, s) {
     const wrap = el("div", { class: "opts", role: "radiogroup", "aria-labelledby": "qtitle" });
     s.options.forEach(function (o) {
+      // No auto-advance: the person taps Next, so a mis-tap can be corrected.
       wrap.appendChild(optionButton(o, state.answers[s.key] === o, false, function () {
         state.answers[s.key] = o; saveState();
         wrap.querySelectorAll(".opt").forEach(function (b) {
-          const on = b.textContent === o; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on);
+          const on = b.dataset.v === o; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on);
         });
         refreshNext();
-        clearTimeout(renderSingle.t);
-        renderSingle.t = setTimeout(function () { if (SCREENS[state.idx] === s) next(); }, 380);
-      }));
+      }, s.icons && s.icons[o]));
     });
     card.appendChild(wrap);
   }
@@ -376,8 +452,7 @@
         v.sort(function (a, b2) { return s.options.indexOf(a) - s.options.indexOf(b2); });
         state.answers[s.key] = v; saveState(); paint();
         if (o === s.otherOption && v.indexOf(o) >= 0 && other) other.focus();
-      });
-      b.dataset.v = o;
+      }, s.icons && s.icons[o]);
       if (s.compact && o === s.exclusive) b.classList.add("wide");
       wrap.appendChild(b);
     });
@@ -414,12 +489,15 @@
   function renderGrid(card, s) {
     const rows = el("div", { class: "rows" });
     const vals = s.scale.map(function (_, i) { return i + 1; });
-    rowOrder(s, s.rows.length).forEach(function (ri) {
-      const key = s.prefix + "_" + (ri + 1);
+    function addRow(key, label) {
       const r = el("div", { class: "row" + (state.answers[key] ? " done" : ""), "data-key": key });
-      r.appendChild(el("p", { class: "row-label" }, [s.rows[ri], el("span", { class: "tick", "aria-hidden": "true", text: "✓" })]));
+      r.appendChild(el("p", { class: "row-label" }, [label, el("span", { class: "tick", "aria-hidden": "true", text: "✓" })]));
       r.appendChild(scaleRow(null, key, vals, s.scale, "", r));
       rows.appendChild(r);
+    }
+    rowOrder(s, s.rows.length).forEach(function (ri, pos) {
+      addRow(s.prefix + "_" + (ri + 1), s.rows[ri]);
+      if (s.attention && pos === s.attention.after - 1) addRow(s.attention.key, s.attention.label);
     });
     card.appendChild(rows);
   }
@@ -480,14 +558,74 @@
     paint();
   }
 
+  // Van Westendorp: four typed prices that must rise in order, or a "would not buy at any price" box.
+  const VW_MAX = 200000;
+  function vwProblem(s, a) {
+    if (a.VW_none === "Yes") return "";
+    const v = s.vwRows.map(function (r) { return a[r[0]]; });
+    if (v.some(function (x) { return x === undefined || x === "" || x === null; })) return "incomplete";
+    if (v.some(function (x) { return !(x > 0) || x > VW_MAX; })) return "Please type a price between ₹1 and ₹2,00,000.";
+    for (let i = 1; i < v.length; i++) if (!(v[i] > v[i - 1])) return "Each price should be higher than the one above it. Please check your answers.";
+    return "";
+  }
+  function renderVW(card, s) {
+    const err = el("p", { class: "vw-err", role: "alert" });
+    const inputs = [];
+    function check() {
+      const m = vwProblem(s, state.answers);
+      const filled = s.vwRows.every(function (r) { return state.answers[r[0]] !== undefined; });
+      err.textContent = m && m !== "incomplete" && filled ? m : "";
+      refreshNext();
+    }
+    const wrap = el("div", { class: "vw" });
+    s.vwRows.forEach(function (r) {
+      const inp = el("input", { class: "vw-input", type: "text", inputmode: "numeric", pattern: "[0-9]*", maxlength: "6", placeholder: "e.g. 1500", "aria-label": r[1] });
+      inp.value = state.answers[r[0]] !== undefined ? state.answers[r[0]] : "";
+      inp.disabled = state.answers.VW_none === "Yes";
+      inp.addEventListener("input", function () {
+        const clean = inp.value.replace(/[^0-9]/g, "");
+        if (clean !== inp.value) inp.value = clean;
+        if (clean === "") delete state.answers[r[0]]; else state.answers[r[0]] = parseInt(clean, 10);
+        saveState(); check();
+      });
+      inputs.push(inp);
+      wrap.appendChild(el("label", { class: "vw-row" }, [el("span", { class: "vw-q", text: r[1] }),
+        el("span", { class: "vw-field" }, [el("span", { class: "vw-rs", "aria-hidden": "true", text: "₹" }), inp])]));
+    });
+    card.appendChild(wrap);
+    const none = optionButton("I would not buy a device like this at any price", state.answers.VW_none === "Yes", true, function () {
+      const on = state.answers.VW_none !== "Yes";
+      if (on) { state.answers.VW_none = "Yes"; s.vwRows.forEach(function (r) { delete state.answers[r[0]]; }); }
+      else delete state.answers.VW_none;
+      inputs.forEach(function (i) { i.disabled = on; if (on) i.value = ""; });
+      none.classList.toggle("sel", on); none.setAttribute("aria-checked", on);
+      saveState(); check();
+    });
+    none.classList.add("vw-none");
+    card.appendChild(none);
+    card.appendChild(err);
+  }
+
   function renderConcept(card) {
     assignArm();
     card.appendChild(el("p", { class: "eyebrow", text: LEVELS[4] }));
     card.appendChild(el("h1", { class: "qtitle", id: "qtitle", text: "A new product idea" }));
-    card.appendChild(el("div", { class: "concept" }, [
-      el("p", { text: CONCEPT_P1 }),
-      el("p", { text: state.arm === "B" ? CONCEPT_B : CONCEPT_A }),
+    card.appendChild(el("figure", { class: "concept-fig" }, [
+      el("img", { src: "images/pendant.png", alt: "Illustration of a small purifier pendant worn around the neck", width: "800", height: "600" }),
+      el("figcaption", { text: "Illustration only" }),
     ]));
+    const feats = el("ul", { class: "feat-list" });
+    CONCEPT_FEATURES.forEach(function (f) {
+      feats.appendChild(el("li", {}, [el("span", { class: "feat-ico", "aria-hidden": "true", text: f[0] }),
+        el("div", {}, [el("b", { text: f[1] }), el("span", { text: f[2] })])]));
+    });
+    const claim = el("div", { class: "claim-box" }, [el("p", { class: "claim-head", text: "What the company says" }), el("p", { text: CONCEPT_CLAIM })]);
+    if (state.arm === "B") {
+      const ul = el("ul", { class: "proof-list" });
+      CONCEPT_B_EXTRA.forEach(function (x) { ul.appendChild(el("li", {}, [el("span", { "aria-hidden": "true", text: x[0] }), el("span", { text: x[1] })])); });
+      claim.appendChild(ul);
+    }
+    card.appendChild(el("div", { class: "concept" }, [el("p", { class: "concept-intro", text: CONCEPT_INTRO }), feats, claim]));
     card.appendChild(el("p", { class: "read-note", text: "Please read this description carefully, then click Next." }));
   }
 
@@ -521,7 +659,8 @@
         if (s.otherOption && v.indexOf(s.otherOption) >= 0 && !(a[s.otherKey] || "").trim()) return false;
         return true;
       }
-      case "grid": case "bipolar": return s.rows.every(function (_, i) { return a[s.prefix + "_" + (i + 1)] !== undefined; });
+      case "grid": case "bipolar": return s.rows.every(function (_, i) { return a[s.prefix + "_" + (i + 1)] !== undefined; }) && (!s.attention || a[s.attention.key] !== undefined);
+      case "vw": return vwProblem(s, a) === "";
       case "rank": return FORMS.every(function (f) { return a["Q10_rank_" + f.key]; });
       default: return true;
     }
@@ -539,6 +678,7 @@
       });
       const firstMissing = document.querySelector(".row.missing");
       if (firstMissing) firstMissing.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (s.type === "vw") { const m = vwProblem(s, state.answers); navMsg.textContent = m && m !== "incomplete" ? m : "Please type a price for every question, or tick the box below."; return; }
       navMsg.textContent = s.type === "multi" && s.otherOption ? "Please pick at least one, and fill in “Other” if you ticked it." : "Please answer every part to continue.";
       return;
     }
@@ -557,12 +697,17 @@
       await leave();
       state.history.push(state.idx);
       state.idx += 1;
+      // skip screens whose condition is not met (e.g. the 60+ follow-up)
+      while (SCREENS[state.idx].showIf && !SCREENS[state.idx].showIf(state.answers)) state.idx += 1;
       saveState();
       bouncePuff();
       const nextLevel = SCREENS[state.idx].level;
       if (nextLevel !== s.level) {
         updateHud();
         await showLevelUp(s.level, nextLevel, fromAqi, aqiFor(progress()));
+      } else {
+        updateHud();
+        showAqiToast(fromAqi, aqiFor(progress()));
       }
       render();
     } finally { busy = false; }
@@ -605,7 +750,12 @@
     out.device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "desktop";
     out.app_version = APP_VERSION;
     out.Q2_month_count = Array.isArray(a.Q2_bad_air_months) ? a.Q2_bad_air_months.filter(function (m) { return MONTHS.indexOf(m) >= 0; }).length : "";
-    if (a.Q6a_attention) out.attention_pass = a.Q6a_attention === "Disagree" ? "TRUE" : "FALSE";
+    if (a.Q6a_attention !== undefined) {
+      out.Q6a_attention = LIK[a.Q6a_attention - 1];
+      out.attention_pass = a.Q6a_attention === 2 ? "TRUE" : "FALSE";
+    }
+    if (a.VW_none === "Yes") { out.VW_none = "TRUE"; ["VW_too_cheap", "VW_cheap", "VW_expensive", "VW_too_expensive"].forEach(function (k) { out[k] = ""; }); }
+    if (a.H1_cares_for_60plus !== "Yes") { ["H2_1", "H2_2", "H2_3"].forEach(function (k) { out[k] = ""; }); }
     ["Q4", "Q5", "Q7"].forEach(function (id) {
       if (state.rowOrders[id] && a[id + "_1"] !== undefined) out[id + "_row_order"] = state.rowOrders[id].map(function (i) { return i + 1; }).join(",");
     });

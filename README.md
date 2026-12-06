@@ -8,7 +8,7 @@ A mobile-first web version of the Google Form build sheet (`../survey/google-for
 |---|---|
 | `index.html`, `style.css`, `app.js` | The survey app |
 | `config.js` | **The only file you edit:** paste your Google Sheet link here |
-| `images/` | The four form concept drawings (image-only versions) |
+| `images/` | The four form concept drawings. `pendant.png` also shows on the concept page. Optional `hymn-feature.png` shows on the music question if you add it |
 | `apps-script/Code.gs` | The script that saves each response into your Google Sheet |
 
 ## The game layer (and what it does not touch)
@@ -21,6 +21,16 @@ A mobile-first web version of the Google Form build sheet (`../survey/google-for
 ## Faithful to the build sheet
 
 Question wording, options, scale points and order are copied from the build sheet. Rows are shuffled where the sheet says "Shuffle rows On" (Q4, Q5, Q7, Q10) and fixed where it says Off (Q6, Q8). Q10 allows each rank only once, like "Limit to one response per column". Screen-out rules are the same (consent No, under 18, over 60, other city).
+
+**Versions 1.1.0 and 1.2.0** changes, all logged in the `app_version` column so old and new rows can be told apart:
+- Single-answer questions no longer jump ahead on tap; press **Next** (fewer mis-taps).
+- The "Level cleared" pop-up stays until you press **Continue**, and a small AQI message lingers after every screen.
+- The concept page has the pendant picture and bullet points (same words, split up).
+- The attention check is now a row inside the purchase-intention grid (`Q6a_attention`, `attention_pass` as before), not a separate page.
+- New: "Do you look after anyone aged 60 or over?" (`H1_cares_for_60plus`). Only people who say Yes get the devotional-music feature questions (`H2_1` appeal, `H2_2` would use, `H2_3` more likely to buy for them; 1 to 5 agree scale).
+- v1.2.0: Van Westendorp price questions (four typed prices, must rise in order, or a "would not buy at any price" box), asked before Q9. Analyse with `analysis/vw_analysis.py`.
+- Level colours, skyline pictures and icons on some answer options.
+Analyse responses with `app_version` = 1.0.0 and 1.1.0 separately, or drop the questions that changed.
 
 Changes from the Google Form, all on purpose:
 1. **True random split test.** The birth-month question (S4) is gone. Each respondent is randomly assigned to Concept A (claims only) or Concept B (certified + live sensor) when they reach the product description, and the arm is saved.
@@ -107,7 +117,11 @@ One row per person. Text answers are stored exactly as worded in the survey.
 | `Q4_1` … `Q4_6` | 1 = Strongly disagree … 5 = Strongly agree. Row numbers follow the build sheet order |
 | `Q5_1` … `Q5_4` | Same 1–5 scale |
 | `Q6_1` … `Q6_3` | Same 1–5 scale (purchase intention) |
-| `Q6a_attention` | Answer text. `attention_pass` = `TRUE` only if "Disagree" |
+| `Q6a_attention` | Answer text for the attention row inside the Q6 grid. `attention_pass` = `TRUE` only if "Disagree" |
+| `VW_too_cheap`, `VW_cheap`, `VW_expensive`, `VW_too_expensive` | Van Westendorp prices in ₹ (v1.2.0 onwards): so cheap you doubt quality / bargain / getting expensive / too expensive to consider |
+| `VW_none` | `TRUE` if the person ticked "would not buy at any price" (price fields blank) |
+| `H1_cares_for_60plus` | Yes / No: looks after anyone aged 60 or over (v1.1.0 onwards) |
+| `H2_1`, `H2_2`, `H2_3` | Devotional-music feature, 1 to 5 agree scale; blank unless H1 = Yes (v1.1.0 onwards) |
 | `Q7_1` … `Q7_9` | 1 = Not at all important … 5 = Very important |
 | `Q8_1` … `Q8_5` | −3 … +3 (left word … right word) |
 | `Q9_max_price` | Price band text |
