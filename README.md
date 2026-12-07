@@ -29,6 +29,7 @@ Question wording, options, scale points and order are copied from the build shee
 - The attention check is now a row inside the purchase-intention grid (`Q6a_attention`, `attention_pass` as before), not a separate page.
 - New: "Do you look after anyone aged 60 or over?" (`H1_cares_for_60plus`). Only people who say Yes get the devotional-music feature questions (`H2_1` appeal, `H2_2` would use, `H2_3` more likely to buy for them; 1 to 5 agree scale).
 - v1.2.0: Van Westendorp price questions (four typed prices, must rise in order, or a "would not buy at any price" box), asked before Q9. Analyse with `analysis/vw_analysis.py`.
+- v1.3.0: open to any Indian city or town. People outside the four big cities choose "Another city or town" and type its name; people in a village or rural area are screened out (`non_city`). Before this, other cities were screened out (`city_other`).
 - Level colours, skyline pictures and icons on some answer options.
 Analyse responses with `app_version` = 1.0.0 and 1.1.0 separately, or drop the questions that changed.
 
@@ -84,7 +85,7 @@ After any change to a file, upload it again to the repo; both GitHub Pages and V
 
 1. Open the live link with `?test=1` on the end, for example `https://.../clean-air-survey/?test=1`. A yellow "Test mode" bar shows, and rows are saved with `is_test = TRUE`.
 2. Force each concept with `?test=1&arm=A` and `?test=1&arm=B` and check the product text differs.
-3. Try each screen-out path: consent No, Under 18, Over 60, Other city.
+3. Try each screen-out path: consent No, Under 18, Over 60, and "A village or rural area". Also try "Another city or town": the Next button should wait until a name is typed.
 4. Check the rows arrive in the **Responses** tab of your sheet, then filter out or delete the `is_test = TRUE` rows before analysis.
 5. Share the plain link (without `?test=1`).
 
@@ -103,13 +104,14 @@ One row per person. Text answers are stored exactly as worded in the survey.
 | `received_at` | Time the sheet received the row |
 | `response_id` | Random ID for the response |
 | `status` | `complete` or `screened_out` |
-| `screenout_reason` | `no_consent`, `age_under_18`, `age_over_60`, `city_other` |
+| `screenout_reason` | `no_consent`, `age_under_18`, `age_over_60`, `non_city` (village or rural area) |
 | `is_test` | `TRUE` if opened with `?test=1` (delete these) |
 | `arm`, `arm_label` | `A` = Claims only, `B` = Certified + live sensor (random) |
 | `started_at`, `finished_at`, `duration_sec` | Timing (use for speeders) |
 | `concept_view_sec` | Seconds spent on the product description |
 | `device` | `mobile` or `desktop` |
-| `S1_consent`, `S2_age`, `S3_city` | Screeners |
+| `S1_consent`, `S2_age`, `S3_city` | Screeners. `S3_city` is one of the four big-city options, "Another city or town", or (screened out) "A village or rural area" |
+| `S3_city_other` | City or town name typed by people who chose "Another city or town" (v1.3.0 onwards; clean spellings before analysis) |
 | `Q1_travel` | Main travel mode |
 | `Q2_bad_air_months` | Months ticked, separated by `; ` |
 | `Q2_month_count` | Number of months ticked |

@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  const APP_VERSION = "1.2.0";
+  const APP_VERSION = "1.3.0";
   const CFG = window.SURVEY_CONFIG || {};
   const ENDPOINT = (CFG.ENDPOINT_URL || "").trim();
   const PARAMS = new URLSearchParams(location.search);
@@ -20,8 +20,8 @@
 
   const SURVEY_TITLE = "Clean air on the go: a 7-minute student survey";
   const WELCOME = "We are MBA students at IIM Lucknow studying how people in Indian cities deal with air pollution, and their views on a new personal air purifier. The survey takes about 7 minutes. There are no right or wrong answers. Your answers are anonymous and will only be used for our course project. You can stop at any time.";
-  const THANKS = "Thank you! Your answers have been recorded. Feel free to share this survey with friends and family in Delhi NCR, Mumbai, Bengaluru or Chennai.";
-  const SCREENOUT = "Thank you for your interest. This survey is for adults aged 18 to 60 who live or work in Delhi NCR, Mumbai, Bengaluru or Chennai.";
+  const THANKS = "Thank you! Your answers have been recorded. Feel free to share this survey with friends and family who live in an Indian city or town.";
+  const SCREENOUT = "Thank you for your interest. This survey is for adults aged 18 to 60 who live or work in an Indian city or town.";
 
   // Same wording as the build sheet, split into short bullets for easier reading.
   const CONCEPT_INTRO = "Imagine a new personal air purifier: an ultra-light device worn around the neck like a small pendant.";
@@ -59,14 +59,20 @@
     7: "A few details about you",
   };
 
+  const OTHER_CITY = "Another city or town";
+  const VILLAGE = "A village or rural area";
+  // Suggestions only (the person can type any name). Keeps spellings consistent in the data.
+  const CITY_SUGGESTIONS = ["Ahmedabad", "Agra", "Amritsar", "Bhopal", "Bhubaneswar", "Chandigarh", "Coimbatore", "Dehradun", "Guwahati", "Hyderabad", "Indore", "Jaipur", "Jodhpur", "Kanpur", "Kochi", "Kolkata", "Lucknow", "Ludhiana", "Madurai", "Mysuru", "Nagpur", "Nashik", "Patna", "Prayagraj", "Pune", "Raipur", "Ranchi", "Surat", "Thiruvananthapuram", "Vadodara", "Varanasi", "Vijayawada", "Visakhapatnam"];
+
   const SCREENS = [
     { id: "S1", level: 1, type: "single", key: "S1_consent", welcome: true, title: "Do you agree to take part?",
       options: ["Yes, I agree", "No"], icons: { "Yes, I agree": "👍", "No": "✋" } },
     { id: "S2", level: 2, type: "single", key: "S2_age", title: "What is your age?",
       options: ["Under 18", "18–24", "25–34", "35–44", "45–60", "Over 60"] },
-    { id: "S3", level: 2, type: "single", key: "S3_city", title: "Which city do you live or work in?",
-      options: ["Delhi NCR (Delhi, Gurugram, Noida, Ghaziabad, Faridabad)", "Mumbai (incl. Thane, Navi Mumbai)", "Bengaluru", "Chennai", "Other city"],
-      icons: { "Delhi NCR (Delhi, Gurugram, Noida, Ghaziabad, Faridabad)": "🏛️", "Mumbai (incl. Thane, Navi Mumbai)": "🌊", "Bengaluru": "🌳", "Chennai": "🏖️", "Other city": "📍" } },
+    { id: "S3", level: 2, type: "single", key: "S3_city", title: "Which city do you live or work in?", hint: "(in India)",
+      options: ["Delhi NCR (Delhi, Gurugram, Noida, Ghaziabad, Faridabad)", "Mumbai (incl. Thane, Navi Mumbai)", "Bengaluru", "Chennai", OTHER_CITY, VILLAGE],
+      otherOption: OTHER_CITY, otherKey: "S3_city_other", otherPlaceholder: "Type the name of your city or town", otherList: "cities-list",
+      icons: { "Delhi NCR (Delhi, Gurugram, Noida, Ghaziabad, Faridabad)": "🏛️", "Mumbai (incl. Thane, Navi Mumbai)": "🌊", "Bengaluru": "🌳", "Chennai": "🏖️", [OTHER_CITY]: "📍", [VILLAGE]: "🌾" } },
 
     { id: "Q1", level: 3, type: "single", key: "Q1_travel", title: "How do you usually travel on most days?", hint: "(pick the one you use most)",
       options: ["Two-wheeler (riding or pillion)", "Walking or cycling", "Bus", "Auto-rickshaw or shared auto", "Metro or local train", "Car or cab", "I mostly work or study from home"],
@@ -141,14 +147,14 @@
   const SCREENOUT_RULES = {
     S1_consent: { "No": "no_consent" },
     S2_age: { "Under 18": "age_under_18", "Over 60": "age_over_60" },
-    S3_city: { "Other city": "city_other" },
+    S3_city: { [VILLAGE]: "non_city" },
   };
 
   // Fixed column order sent to the sheet (every submission has every column).
   const COLUMNS = (function () {
     const c = ["response_id", "status", "screenout_reason", "is_test", "arm", "arm_label", "started_at", "finished_at",
       "duration_sec", "concept_view_sec", "device", "app_version",
-      "S1_consent", "S2_age", "S3_city", "Q1_travel", "Q2_bad_air_months", "Q2_month_count", "Q3_bad_air_actions", "Q3_other_text"];
+      "S1_consent", "S2_age", "S3_city", "S3_city_other", "Q1_travel", "Q2_bad_air_months", "Q2_month_count", "Q3_bad_air_actions", "Q3_other_text"];
     SCREENS.forEach(function (s) {
       if (s.prefix === "Q4" || s.prefix === "Q5" || s.prefix === "Q6" || s.prefix === "Q7" || s.prefix === "Q8" || s.prefix === "H2") {
         s.rows.forEach(function (_, i) { c.push(s.prefix + "_" + (i + 1)); });
@@ -427,9 +433,22 @@
           const on = b.dataset.v === o; b.classList.toggle("sel", on); b.setAttribute("aria-checked", on);
         });
         refreshNext();
+        if (other) { other.hidden = o !== s.otherOption; if (o === s.otherOption) other.focus(); }
       }, s.icons && s.icons[o]));
     });
     card.appendChild(wrap);
+    let other;
+    if (s.otherOption) {
+      if (s.otherList && !document.getElementById(s.otherList)) {
+        const dl = el("datalist", { id: s.otherList }); CITY_SUGGESTIONS.forEach(function (c) { dl.appendChild(el("option", { value: c })); }); document.body.appendChild(dl);
+      }
+      other = el("input", { class: "other-input", type: "text", maxlength: "80", placeholder: s.otherPlaceholder || "Please describe", "aria-label": s.otherPlaceholder || "Other", autocomplete: "off" });
+      if (s.otherList) other.setAttribute("list", s.otherList);
+      other.value = state.answers[s.otherKey] || "";
+      other.hidden = state.answers[s.key] !== s.otherOption;
+      other.addEventListener("input", function () { state.answers[s.otherKey] = other.value; saveState(); refreshNext(); });
+      card.appendChild(other);
+    }
   }
 
   function renderMulti(card, s) {
@@ -652,7 +671,7 @@
   function isValid(s) {
     const a = state.answers;
     switch (s.type) {
-      case "single": return !!a[s.key];
+      case "single": return !!a[s.key] && !(s.otherOption && a[s.key] === s.otherOption && !(a[s.otherKey] || "").trim());
       case "multi": {
         const v = a[s.key] || [];
         if (!v.length) return false;
@@ -749,6 +768,7 @@
     out.concept_view_sec = state.conceptSec === null ? "" : state.conceptSec;
     out.device = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "mobile" : "desktop";
     out.app_version = APP_VERSION;
+    out.S3_city_other = a.S3_city === OTHER_CITY ? (a.S3_city_other || "").trim() : "";
     out.Q2_month_count = Array.isArray(a.Q2_bad_air_months) ? a.Q2_bad_air_months.filter(function (m) { return MONTHS.indexOf(m) >= 0; }).length : "";
     if (a.Q6a_attention !== undefined) {
       out.Q6a_attention = LIK[a.Q6a_attention - 1];
